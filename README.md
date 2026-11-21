@@ -1,7 +1,7 @@
-# Campus Marketplace
+# QueueEase – Smart Queue Management System
 
-**Course:** Electronic Business Development (BINF 503) · Winter 2026
-**Instructor:** Dr. Nourhan Hamdi
+**Course:** Electronic Business Development (BINF 503) · Winter 2026  
+**Instructor:** Dr. Nourhan Hamdi  
 **Teaching Assistants:** Mr. Nour Gaser, Mr. Omar Alaa, Ms. Mariam Khalid, Mr. Younes Zied, Mr. Mahmoud Hani
 
 ## 1. Team
@@ -17,48 +17,49 @@
 
 ## 2. The idea
 
-Campus Marketplace is an online marketplace designed specifically for university students. It allows students to buy and sell second-hand items such as textbooks, calculators, electronics, and stationery. The application provides students with an easy way to find affordable university essentials while allowing other students to sell items they no longer need. Users can create product listings, browse available products, submit purchase requests, and manage their own listings and requests. The platform aims to make buying and selling within the university community easier, more affordable, and accessible.
+QueueEase is a web application designed to help businesses manage customer queues and reduce waiting times. It can be used by clinics, salons, banks, and customer service centers. Customers can register, select an available service, join its queue, receive a ticket number, and track their ticket status. Employees can manage queues, call the next waiting customer, and update customer statuses. The application aims to make queue management more organized and improve the customer waiting experience.
 
 ## 3. Features
 
 ### 3.1 The full product
 
 - User registration and login.
-- Creating product listings with a title, description, price, category, and image.
-- Browsing and searching for available products.
-- Filtering products by category and price.
-- Viewing product details.
-- Editing and deleting personal product listings.
-- Sending purchase requests to sellers.
-- Accepting or rejecting purchase requests.
-- Viewing and managing sent and received purchase requests.
-- Reporting inappropriate or misleading listings.
-- Managing user profiles.
+- Different access permissions for customers and employees.
+- Viewing available services.
+- Joining a queue and receiving a ticket number.
+- Viewing current ticket status and queue position.
+- Cancelling queue tickets.
+- Employee dashboard for managing queues.
+- Calling the next waiting customer.
+- Updating ticket statuses.
+- Adding, editing, and deleting services.
+- Viewing previous and completed queue tickets.
+- Viewing basic queue statistics and reports.
+- Displaying estimated waiting times.
 
 ### 3.2 The use cases we will build
 
 | # | Use case | What the user does | What they see | What is stored |
 |---|---|---|---|---|
-| 1 | Registration and login | Registers with name, email and password; logs in with email and password | Their home page, with their name in the header | A User, with the password hashed |
-| 2 | Create a Listing | Enters product details and submits a new listing | A confirmation message and the new listing on the marketplace | A Listing with title, description, price, category, image and seller ID |
-| 3 | Manage Listings | Views their listings and edits or deletes a selected listing | The updated listing or a confirmation that it was deleted | Updated or deleted Listing information |
-| 4 | Submit a Purchase Request | Selects a product and submits a request to buy it | A confirmation that the request was submitted | A PurchaseRequest with product ID, buyer ID, seller ID and status |
-| 5 | Manage Purchase Requests | Views received requests and accepts or rejects a request | The updated request status | Updated PurchaseRequest status |
-| 6 | Report a Listing | Selects a listing, enters a reason and submits a report | A confirmation that the report was submitted | A Report with listing ID, reporting user ID and reason |
+| 1 | Registration and Login | Registers with name, email, and password; logs in with email and password. | Their home page after successful login. | A User with name, email, hashed password, and role. |
+| 2 | Join a Queue | Selects an available service and submits a request to join its queue. | A confirmation message and a ticket showing their ticket number and status. | A QueueTicket with customer ID, service ID, ticket number, status, and creation date. |
+| 3 | Manage Queue Tickets | Views their tickets and cancels a ticket. Employees can also remove invalid or duplicate tickets. | The updated ticket status or a confirmation that the ticket was removed. | Updated or deleted QueueTicket information. |
+| 4 | Call Next Customer | An employee selects a service and calls the next customer waiting in that service's queue. | The next customer's ticket number and an updated status showing that the customer has been called. | The updated QueueTicket status and assigned employee. |
+| 5 | Update Customer Status | An employee updates a customer's status to serving, completed, or no-show. | A confirmation message and the updated ticket status. | The updated QueueTicket status. |
+| 6 | Manage Services | An employee adds a new service, edits its information, or deletes a service that is no longer available. | A confirmation message and the updated list of services. | A new, updated, or deleted Service record. |
 
 ## 4. Who owns what
 
 | Member | Use case |
 |---|---|
-| Mariam Nour | 1. Registration and login |
-| Logien Mohamed | 2. Create a Listing |
-| Celine Nour | 3. Manage Listings |
-| Judy Haytham | 4. Submit a Purchase Request |
-| Habiba Mohamed | 5. Manage Purchase Requests |
-| Habiba Hammad | 6. Report a Listing |
+| Mariam Nour | 1. Registration and Login |
+| Logien Mohamed | 2. Join a Queue |
+| Celine Nour | 3. Manage Queue Tickets |
+| Judy Haytham | 4. Call Next Customer |
+| Habiba Mohamed | 5. Update Customer Status |
+| Habiba Hammad | 6. Manage Services |
 
 ## 5. Data model
-
 
 ### User
 
@@ -67,68 +68,66 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true },
   email: { type: String, required: true, unique: true },
   password: { type: String, required: true }, // stored hashed, never as plain text
+  role: {
+    type: String,
+    enum: ["customer", "employee"],
+    default: "customer"
+  }
 });
 ```
 
-### Listing
+### Service
 
 ```js
-const listingSchema = new mongoose.Schema({
-  title: { type: String, required: true },
+const serviceSchema = new mongoose.Schema({
+  name: { type: String, required: true },
   description: { type: String, required: true },
-  price: { type: Number, required: true },
-  category: { type: String, required: true },
-  image: { type: String },
-  seller: {
+  isActive: { type: Boolean, default: true },
+  createdBy: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true
   }
 });
 ```
-### PurchaseRequest
 
-```javascript
-const purchaseRequestSchema = new mongoose.Schema({
-  listing: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Listing",
-    required: true
-  },
-  buyer: {
+### QueueTicket
+
+```js
+const queueTicketSchema = new mongoose.Schema({
+  customer: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true
   },
-  seller: {
+  service: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
+    ref: "Service",
+    required: true
+  },
+  ticketNumber: {
+    type: Number,
     required: true
   },
   status: {
     type: String,
-    enum: ["pending", "accepted", "rejected"],
-    default: "pending"
-  }
-});
-```
-### Report
-
-```js
-const reportSchema = new mongoose.Schema({
-  listing: {
-    type: mongoose.Schema.Types.ObjectId,
-    ref: "Listing",
-    required: true
+    enum: [
+      "waiting",
+      "called",
+      "serving",
+      "completed",
+      "cancelled",
+      "no-show"
+    ],
+    default: "waiting"
   },
-  reportedBy: {
+  assignedEmployee: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: "User",
-    required: true
+    ref: "User"
   },
-  reason: {
-    type: String,
-    required: true
+  createdAt: {
+    type: Date,
+    default: Date.now
   }
 });
 ```
