@@ -1,29 +1,165 @@
 
+import { useState } from "react";
+
 function App() {
+  const [page, setPage] = useState("login");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setMessage("");
+
+    const endpoint =
+      page === "register" ? "register" : "login";
+
+    const body =
+      page === "register"
+        ? { name, email, password }
+        : { email, password };
+
+    try {
+      const response = await fetch(
+        `http://localhost:3000/api/auth/${endpoint}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(body)
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setMessage(data.message || "Something went wrong");
+        return;
+      }
+
+      localStorage.setItem("token", data.token);
+      setMessage(data.message);
+    } catch (error) {
+      setMessage("Cannot connect to the server. Please try again.");
+    }
+  };
+
   return (
     <div style={{
       fontFamily: "Arial, sans-serif",
-      textAlign: "center",
-      padding: "80px 20px",
       backgroundColor: "#f4f7fb",
-      minHeight: "100vh"
+      minHeight: "100vh",
+      padding: "60px 20px",
+      textAlign: "center"
     }}>
       <h1 id="project-name" style={{
         color: "#2563eb",
-        fontSize: "42px"
-      }}>
+        fontSize: "36px",
+        lineHeight: "1.2",
+        marginBottom: "15px"
+        }}>
         QueueEase - Smart Queue Management System
       </h1>
 
-      <p>
-        Manage queues easily and reduce customer waiting times.
-      </p>
+      <p>Manage queues easily and reduce customer waiting times.</p>
 
-      <p>
-        Welcome to QueueEase!
-      </p>
+      <div style={{
+        backgroundColor: "white",
+        maxWidth: "400px",
+        margin: "40px auto",
+        padding: "30px",
+        borderRadius: "12px",
+        boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+      }}>
+        <h2 style={{
+  color: "#1f2937",
+  marginBottom: "20px",
+  fontSize: "24px"
+}}>
+  {page === "login" ? "Login" : "Create Account"}
+</h2>
+        <form onSubmit={handleSubmit}>
+          {page === "register" && (
+            <input
+              type="text"
+              placeholder="Full Name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              style={inputStyle}
+            />
+          )}
+
+          <input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            style={inputStyle}
+          />
+
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            style={inputStyle}
+          />
+
+          <button type="submit" style={buttonStyle}>
+            {page === "login" ? "Login" : "Register"}
+          </button>
+        </form>
+
+        {message && <p>{message}</p>}
+
+        <p>
+          {page === "login"
+            ? "Don't have an account?"
+            : "Already have an account?"}
+          {" "}
+          <button
+            onClick={() => {
+              setPage(page === "login" ? "register" : "login");
+              setMessage("");
+            }}
+            style={{
+              border: "none",
+              background: "none",
+              color: "#2563eb",
+              cursor: "pointer"
+            }}
+          >
+            {page === "login" ? "Register" : "Login"}
+          </button>
+        </p>
+      </div>
     </div>
   );
 }
+
+const inputStyle = {
+  width: "100%",
+  padding: "12px",
+  margin: "10px 0",
+  boxSizing: "border-box",
+  border: "1px solid #ccc",
+  borderRadius: "6px"
+};
+
+const buttonStyle = {
+  width: "100%",
+  padding: "12px",
+  marginTop: "15px",
+  backgroundColor: "#2563eb",
+  color: "white",
+  border: "none",
+  borderRadius: "6px",
+  cursor: "pointer"
+};
 
 export default App;
