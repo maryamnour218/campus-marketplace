@@ -102,13 +102,14 @@ function App() {
           />
 
           <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            style={inputStyle}
-          />
+  type="password"
+  placeholder="Password"
+  value={password}
+  onChange={(e) => setPassword(e.target.value)}
+  required
+  minLength={page === "register" ? 6 : undefined}
+  style={inputStyle}
+/>
 
           <button type="submit" style={buttonStyle}>
             {page === "login" ? "Login" : "Register"}
