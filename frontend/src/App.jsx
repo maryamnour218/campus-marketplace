@@ -1,5 +1,6 @@
 
 import { useState } from "react";
+import Services from "./Services";
 
 function App() {
   const [page, setPage] = useState("login");
@@ -8,13 +9,16 @@ function App() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [loggedIn, setLoggedIn] = useState(
+    Boolean(localStorage.getItem("token"))
+  );
+  const [showServices, setShowServices] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
 
-    const endpoint =
-      page === "register" ? "register" : "login";
+    const endpoint = page === "register" ? "register" : "login";
 
     const body =
       page === "register"
@@ -41,11 +45,34 @@ function App() {
       }
 
       localStorage.setItem("token", data.token);
+      setLoggedIn(true);
       setMessage(data.message);
     } catch (error) {
       setMessage("Cannot connect to the server. Please try again.");
     }
   };
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    setLoggedIn(false);
+    setShowServices(false);
+    setMessage("");
+    setPage("login");
+  };
+
+  if (loggedIn && showServices) {
+    return (
+      <div>
+        <button onClick={() => setShowServices(false)}>
+          Back to Home
+        </button>
+        <button onClick={handleLogout}>
+          Logout
+        </button>
+        <Services />
+      </div>
+    );
+  }
 
   return (
     <div style={{
@@ -55,7 +82,7 @@ function App() {
       padding: "60px 20px",
       textAlign: "center"
     }}>
-      <h1 id="project-name" style={{
+      <h1 style={{
         color: "#2563eb",
         fontSize: "36px",
         lineHeight: "1.2",
@@ -66,96 +93,118 @@ function App() {
 
       <p>Manage queues easily and reduce customer waiting times.</p>
 
-      <div style={{
-        backgroundColor: "white",
-        maxWidth: "400px",
-        margin: "40px auto",
-        padding: "30px",
-        borderRadius: "12px",
-        boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
-      }}>
-        <h2 style={{
-          color: "#1f2937",
-          marginBottom: "20px",
-          fontSize: "24px"
+      {loggedIn ? (
+        <div style={{
+          backgroundColor: "white",
+          maxWidth: "400px",
+          margin: "40px auto",
+          padding: "30px",
+          borderRadius: "12px"
         }}>
-          {page === "login" ? "Login" : "Create Account"}
-        </h2>
+          <h2>Welcome to QueueEase!</h2>
 
-        <form onSubmit={handleSubmit}>
-          {page === "register" && (
+          <button
+            onClick={() => setShowServices(true)}
+            style={buttonStyle}
+          >
+            Manage Services
+          </button>
+
+          <button
+            onClick={handleLogout}
+            style={{ ...buttonStyle, backgroundColor: "#dc2626" }}
+          >
+            Logout
+          </button>
+        </div>
+      ) : (
+        <div style={{
+          backgroundColor: "white",
+          maxWidth: "400px",
+          margin: "40px auto",
+          padding: "30px",
+          borderRadius: "12px",
+          boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+        }}>
+          <h2>
+            {page === "login" ? "Login" : "Create Account"}
+          </h2>
+
+          <form onSubmit={handleSubmit}>
+            {page === "register" && (
+              <input
+                type="text"
+                placeholder="Full Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+                style={inputStyle}
+              />
+            )}
+
             <input
-              type="text"
-              placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required
               style={inputStyle}
             />
-          )}
 
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            style={inputStyle}
-          />
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={page === "register" ? 6 : undefined}
+              style={inputStyle}
+            />
 
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            minLength={page === "register" ? 6 : undefined}
-            style={inputStyle}
-          />
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              style={{
+                border: "none",
+                background: "none",
+                color: "#2563eb",
+                cursor: "pointer",
+                marginBottom: "10px"
+              }}
+            >
+              {showPassword ? "Hide Password" : "Show Password"}
+            </button>
 
-          <button
-            type="button"
-            onClick={() => setShowPassword(!showPassword)}
-            style={{
-              border: "none",
-              background: "none",
-              color: "#2563eb",
-              cursor: "pointer",
-              marginBottom: "10px"
-            }}
-          >
-            {showPassword ? "Hide Password" : "Show Password"}
-          </button>
+            <button type="submit" style={buttonStyle}>
+              {page === "login" ? "Login" : "Register"}
+            </button>
+          </form>
 
-          <button type="submit" style={buttonStyle}>
-            {page === "login" ? "Login" : "Register"}
-          </button>
-        </form>
+          {message && <p>{message}</p>}
 
-        {message && <p>{message}</p>}
-
-        <p>
-          {page === "login"
-            ? "Don't have an account?"
-            : "Already have an account?"}
-          {" "}
-          <button
-            onClick={() => {
-              setPage(page === "login" ? "register" : "login");
-              setMessage("");
-              setShowPassword(false);
-            }}
-            style={{
-              border: "none",
-              background: "none",
-              color: "#2563eb",
-              cursor: "pointer"
-            }}
-          >
-            {page === "login" ? "Register" : "Login"}
-          </button>
-        </p>
-      </div>
+          <p>
+            {page === "login"
+              ? "Don't have an account?"
+              : "Already have an account?"}
+            {" "}
+            <button
+              onClick={() => {
+                setPage(page === "login" ? "register" : "login");
+                setMessage("");
+                setShowPassword(false);
+              }}
+              style={{
+                border: "none",
+                background: "none",
+                color: "#2563eb",
+                cursor: "pointer"
+              }}
+            >
+              {page === "login" ? "Register" : "Login"}
+            </button>
+          </p>
+        </div>
+      )}
     </div>
   );
 }

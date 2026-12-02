@@ -1,15 +1,20 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
+
 const connectDB = require("./db");
 const authRoutes = require("./routes/authRoutes");
+const serviceRoutes = require("./routes/serviceRoutes");
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// API routes
 app.use("/api/auth", authRoutes);
+app.use("/api/services", serviceRoutes);
 
 // Health check route
 app.get("/api/health", (req, res) => {
@@ -23,4 +28,6 @@ connectDB().then(() => {
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });
+}).catch((error) => {
+  console.error("Database connection failed:", error);
 });
