@@ -6,24 +6,29 @@ const jwt = require("jsonwebtoken");
 // Register a new user
 const register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    if (!name || !email || !password) {
-  return res.status(400).json({
-    message: "Please provide name, email, and password"
-  });
-}
+    const { name, password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
 
-if (password.length < 6) {
-  return res.status(400).json({
-    message: "Password must be at least 6 characters long"
-  });
-}
+    // Validate required fields
+    if (!name || !email || !password) {
+      return res.status(400).json({
+        message: "Please provide name, email, and password"
+      });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({
+        message: "Password must be at least 6 characters long"
+      });
+    }
 
     // Check if the user already exists
     const existingUser = await User.findOne({ email });
 
     if (existingUser) {
-      return res.status(400).json({ message: "Email already registered" });
+      return res.status(400).json({
+        message: "Email already registered"
+      });
     }
 
     // Hash the password
@@ -55,25 +60,32 @@ if (password.length < 6) {
 // Login an existing user
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    if (!email || !password) {
-  return res.status(400).json({
-    message: "Please provide email and password"
-  });
-}
+    const { password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
 
-    // Find the user
+    // Validate required fields
+    if (!email || !password) {
+      return res.status(400).json({
+        message: "Please provide email and password"
+      });
+    }
+
+    // Find the user using normalized email
     const user = await User.findOne({ email });
 
     if (!user) {
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({
+        message: "Invalid email or password"
+      });
     }
 
     // Compare passwords
     const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
-      return res.status(401).json({ message: "Invalid email or password" });
+      return res.status(401).json({
+        message: "Invalid email or password"
+      });
     }
 
     // Create a token
