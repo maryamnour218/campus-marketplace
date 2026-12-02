@@ -6,6 +6,7 @@ function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
 
   const handleSubmit = async (event) => {
@@ -59,7 +60,7 @@ function App() {
         fontSize: "36px",
         lineHeight: "1.2",
         marginBottom: "15px"
-        }}>
+      }}>
         QueueEase - Smart Queue Management System
       </h1>
 
@@ -74,12 +75,13 @@ function App() {
         boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
       }}>
         <h2 style={{
-  color: "#1f2937",
-  marginBottom: "20px",
-  fontSize: "24px"
-}}>
-  {page === "login" ? "Login" : "Create Account"}
-</h2>
+          color: "#1f2937",
+          marginBottom: "20px",
+          fontSize: "24px"
+        }}>
+          {page === "login" ? "Login" : "Create Account"}
+        </h2>
+
         <form onSubmit={handleSubmit}>
           {page === "register" && (
             <input
@@ -102,14 +104,28 @@ function App() {
           />
 
           <input
-  type="password"
-  placeholder="Password"
-  value={password}
-  onChange={(e) => setPassword(e.target.value)}
-  required
-  minLength={page === "register" ? 6 : undefined}
-  style={inputStyle}
-/>
+            type={showPassword ? "text" : "password"}
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            minLength={page === "register" ? 6 : undefined}
+            style={inputStyle}
+          />
+
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            style={{
+              border: "none",
+              background: "none",
+              color: "#2563eb",
+              cursor: "pointer",
+              marginBottom: "10px"
+            }}
+          >
+            {showPassword ? "Hide Password" : "Show Password"}
+          </button>
 
           <button type="submit" style={buttonStyle}>
             {page === "login" ? "Login" : "Register"}
@@ -127,6 +143,7 @@ function App() {
             onClick={() => {
               setPage(page === "login" ? "register" : "login");
               setMessage("");
+              setShowPassword(false);
             }}
             style={{
               border: "none",
