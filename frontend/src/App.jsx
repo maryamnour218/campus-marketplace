@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Services from "./Services";
 
 function App() {
@@ -9,11 +9,48 @@ function App() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
-  const [loggedIn, setLoggedIn] = useState(
-    Boolean(localStorage.getItem("token"))
-  );
+  const [user, setUser] = useState(null);
   const [showServices, setShowServices] = useState(false);
 
+  // Load the profile if a token already exists
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+
+    if (token) {
+      fetchProfile(token);
+    }
+  }, []);
+
+  // Get the logged-in user's profile
+  const fetchProfile = async (token) => {
+    try {
+      const response = await fetch(
+        "http://localhost:3000/api/users/me",
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        localStorage.removeItem("token");
+        setUser(null);
+        setMessage(data.message || "Could not load profile");
+        return;
+      }
+
+      setUser(data.user);
+      setMessage("");
+    } catch (error) {
+      setMessage("Could not load your profile. Please try again.");
+    }
+  };
+
+  // Register or login
   const handleSubmit = async (event) => {
     event.preventDefault();
     setMessage("");
@@ -45,63 +82,89 @@ function App() {
       }
 
       localStorage.setItem("token", data.token);
-      setLoggedIn(true);
-      setMessage(data.message);
+      await fetchProfile(data.token);
     } catch (error) {
       setMessage("Cannot connect to the server. Please try again.");
     }
   };
 
+  // Logout
   const handleLogout = () => {
     localStorage.removeItem("token");
-    setLoggedIn(false);
+    setUser(null);
     setShowServices(false);
-    setMessage("");
     setPage("login");
+    setName("");
+    setEmail("");
+    setPassword("");
+    setShowPassword(false);
+    setMessage("You have logged out successfully.");
   };
 
-  if (loggedIn && showServices) {
+  // Services page
+  if (user && showServices) {
     return (
       <div>
         <button onClick={() => setShowServices(false)}>
-          Back to Home
+          Back to Profile
         </button>
+
         <button onClick={handleLogout}>
           Logout
         </button>
+
         <Services />
       </div>
     );
   }
 
   return (
-    <div style={{
-      fontFamily: "Arial, sans-serif",
-      backgroundColor: "#f4f7fb",
-      minHeight: "100vh",
-      padding: "60px 20px",
-      textAlign: "center"
-    }}>
-      <h1 style={{
-        color: "#2563eb",
-        fontSize: "36px",
-        lineHeight: "1.2",
-        marginBottom: "15px"
-      }}>
+    <div
+      style={{
+        fontFamily: "Arial, sans-serif",
+        backgroundColor: "#f4f7fb",
+        minHeight: "100vh",
+        padding: "60px 20px",
+        textAlign: "center"
+      }}
+    >
+      <h1
+        style={{
+          color: "#2563eb",
+          fontSize: "36px",
+          lineHeight: "1.2",
+          marginBottom: "15px"
+        }}
+      >
         QueueEase - Smart Queue Management System
       </h1>
 
       <p>Manage queues easily and reduce customer waiting times.</p>
 
-      {loggedIn ? (
-        <div style={{
-          backgroundColor: "white",
-          maxWidth: "400px",
-          margin: "40px auto",
-          padding: "30px",
-          borderRadius: "12px"
-        }}>
-          <h2>Welcome to QueueEase!</h2>
+      {user ? (
+        <div
+          style={{
+            backgroundColor: "white",
+            maxWidth: "400px",
+            margin: "40px auto",
+            padding: "30px",
+            borderRadius: "12px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+          }}
+        >
+          <h2>My Profile</h2>
+
+          <p>
+            <strong>Name:</strong> {user.name}
+          </p>
+
+          <p>
+            <strong>Email:</strong> {user.email}
+          </p>
+
+          <p>
+            <strong>Role:</strong> {user.role}
+          </p>
 
           <button
             onClick={() => setShowServices(true)}
@@ -112,20 +175,25 @@ function App() {
 
           <button
             onClick={handleLogout}
-            style={{ ...buttonStyle, backgroundColor: "#dc2626" }}
+            style={{
+              ...buttonStyle,
+              backgroundColor: "#dc2626"
+            }}
           >
             Logout
           </button>
         </div>
       ) : (
-        <div style={{
-          backgroundColor: "white",
-          maxWidth: "400px",
-          margin: "40px auto",
-          padding: "30px",
-          borderRadius: "12px",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
-        }}>
+        <div
+          style={{
+            backgroundColor: "white",
+            maxWidth: "400px",
+            margin: "40px auto",
+            padding: "30px",
+            borderRadius: "12px",
+            boxShadow: "0 4px 12px rgba(0,0,0,0.1)"
+          }}
+        >
           <h2>
             {page === "login" ? "Login" : "Create Account"}
           </h2>
@@ -185,8 +253,8 @@ function App() {
           <p>
             {page === "login"
               ? "Don't have an account?"
-              : "Already have an account?"}
-            {" "}
+              : "Already have an account?"}{" "}
+
             <button
               onClick={() => {
                 setPage(page === "login" ? "register" : "login");

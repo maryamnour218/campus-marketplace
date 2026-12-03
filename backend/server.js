@@ -1,3 +1,4 @@
+
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -5,6 +6,7 @@ require("dotenv").config();
 const connectDB = require("./db");
 const authRoutes = require("./routes/authRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 
@@ -15,6 +17,7 @@ app.use(express.json());
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
+app.use("/api/users", userRoutes);
 
 // Health check route
 app.get("/api/health", (req, res) => {
@@ -24,10 +27,12 @@ app.get("/api/health", (req, res) => {
 // Start server
 const PORT = process.env.PORT || 3000;
 
-connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+connectDB()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Database connection failed:", error);
   });
-}).catch((error) => {
-  console.error("Database connection failed:", error);
-});

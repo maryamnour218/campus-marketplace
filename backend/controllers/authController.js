@@ -7,23 +7,28 @@ const jwt = require("jsonwebtoken");
 const register = async (req, res) => {
   try {
     const { name, password } = req.body;
-    const email = req.body.email?.trim().toLowerCase();
+const email = req.body.email?.trim().toLowerCase();
 
-    // Validate required fields
-    if (!name || !email || !password) {
-      return res.status(400).json({
-        message: "Please provide name, email, and password"
-      });
-    }
+// Validate registration details
+if (!name || !email || !password) {
+  return res.status(400).json({
+    message: "Please provide name, email, and password"
+  });
+}
 
-    if (password.length < 6) {
-      return res.status(400).json({
-        message: "Password must be at least 6 characters long"
-      });
-    }
+if (password.length < 6) {
+  return res.status(400).json({
+    message: "Password must be at least 6 characters long"
+  });
+}
+  
 
     // Check if the user already exists
+    console.log("Step 1: Checking if user exists");
+
     const existingUser = await User.findOne({ email });
+
+    console.log("Step 2: User check completed");
 
     if (existingUser) {
       return res.status(400).json({
@@ -35,11 +40,15 @@ const register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     // Create the user
+    console.log("Step 3: Creating user");
+
     const user = await User.create({
       name,
       email,
       password: hashedPassword
     });
+
+    console.log("Step 4: User created successfully");
 
     // Create a token
     const token = jwt.sign(
@@ -52,8 +61,13 @@ const register = async (req, res) => {
       message: "User registered successfully",
       token
     });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Registration error:", error);
+
+    res.status(500).json({
+      message: error.message
+    });
   }
 };
 
@@ -61,14 +75,14 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { password } = req.body;
-    const email = req.body.email?.trim().toLowerCase();
+const email = req.body.email?.trim().toLowerCase();
 
-    // Validate required fields
-    if (!email || !password) {
-      return res.status(400).json({
-        message: "Please provide email and password"
-      });
-    }
+// Validate login details
+if (!email || !password) {
+  return res.status(400).json({
+    message: "Please provide email and password"
+  });
+}
 
     // Find the user using normalized email
     const user = await User.findOne({ email });
@@ -99,8 +113,13 @@ const login = async (req, res) => {
       message: "Login successful",
       token
     });
+
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    console.error("Login error:", error);
+
+    res.status(500).json({
+      message: error.message
+    });
   }
 };
 
