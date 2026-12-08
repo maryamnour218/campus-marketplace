@@ -21,14 +21,7 @@ const queueTicketSchema = new mongoose.Schema({
 
   status: {
     type: String,
-    enum: [
-      "waiting",
-      "called",
-      "serving",
-      "completed",
-      "cancelled",
-      "no-show",
-    ],
+    enum: ["waiting", "called", "serving", "completed", "no-show", "cancelled"],
     default: "waiting",
   },
 

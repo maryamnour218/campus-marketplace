@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Services from "./Services";
 import JoinQueue from "./JoinQueue";
 import CallNextCustomer from "./CallNextCustomer";
+import EmployeeDashboard from "./EmployeeDashboard";
 
 function App() {
   const [page, setPage] = useState("login");
@@ -15,6 +16,7 @@ function App() {
   const [showServices, setShowServices] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
   const [showCallNext, setShowCallNext] = useState(false);
+  const [showEmployeeDashboard, setShowEmployeeDashboard] = useState(false);
 
   // Load the profile if a token already exists
   useEffect(() => {
@@ -99,6 +101,7 @@ function App() {
     setShowServices(false);
     setShowQueue(false);
     setShowCallNext(false);
+    setShowEmployeeDashboard(false);
     setPage("login");
     setName("");
     setEmail("");
@@ -154,6 +157,23 @@ function App() {
         </button>
 
         <CallNextCustomer />
+      </div>
+    );
+  }
+
+  // Employee Dashboard page
+  if (user && showEmployeeDashboard && user.role === "employee") {
+    return (
+      <div>
+        <button onClick={() => setShowEmployeeDashboard(false)}>
+          Back to Profile
+        </button>
+
+        <button onClick={handleLogout}>
+          Logout
+        </button>
+
+        <EmployeeDashboard />
       </div>
     );
   }
@@ -229,6 +249,15 @@ function App() {
           >
             Manage Services
           </button>
+
+          {user.role === "employee" && (
+            <button
+              onClick={() => setShowEmployeeDashboard(true)}
+              style={buttonStyle}
+            >
+              Employee Dashboard
+            </button>
+          )}
 
           <button
             onClick={handleLogout}

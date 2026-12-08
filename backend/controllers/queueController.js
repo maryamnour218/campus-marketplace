@@ -27,7 +27,6 @@ const joinQueue = async (req, res) => {
       });
     }
 
-    // Try to create the next ticket number
     let ticket;
 
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -48,7 +47,6 @@ const joinQueue = async (req, res) => {
 
         break;
       } catch (error) {
-        // Retry if another request used the same ticket number
         if (error.code !== 11000) {
           throw error;
         }
@@ -88,7 +86,61 @@ const getMyTickets = async (req, res) => {
   }
 };
 
+// Get all queue tickets (employees only)
+const getAllTickets = async (req, res) => {
+  try {
+    const tickets = await QueueTicket.find()
+      .populate("customer", "name email")
+      .populate("service", "name description")
+      .sort({ createdAt: -1 });
+
+    res.status(200).json(tickets);
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+// Update a customer's ticket status (employees only)
+const updateTicketStatus = async (req, res) => {
+  try {
+    const { status } = req.body;
+    const { ticketId } = req.params;
+
+    const allowedStatuses = ["serving", "completed", "no-show"];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({
+        message: "Invalid status. Choose serving, completed, or no-show.",
+      });
+    }
+
+    const ticket = await QueueTicket.findById(ticketId);
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Queue ticket not found",
+      });
+    }
+
+    ticket.status = status;
+    await ticket.save();
+
+    res.status(200).json({
+      message: "Customer status updated successfully!",
+      ticket,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinQueue,
   getMyTickets,
+  getAllTickets,
+  updateTicketStatus,
 };
