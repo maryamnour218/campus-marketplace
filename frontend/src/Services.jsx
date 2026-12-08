@@ -31,13 +31,16 @@ function Services() {
         ? `${API_URL}/${editingId}`
         : API_URL;
 
-      const response = await fetch(url, {
-        method: editingId ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ name, description }),
-      });
+      
+    const response = await fetch(url, {
+    method: editingId ? "PUT" : "POST",
+    headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
+    },
+    body: JSON.stringify({ name, description }),
+    });
+
 
       const data = await response.json();
 
@@ -69,7 +72,10 @@ function Services() {
     try {
       const response = await fetch(`${API_URL}/${id}`, {
         method: "DELETE",
-      });
+        headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+        });
 
       const data = await response.json();
 

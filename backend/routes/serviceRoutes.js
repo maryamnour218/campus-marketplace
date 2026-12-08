@@ -8,16 +8,18 @@ const {
   deleteService,
 } = require("../controllers/serviceController");
 
-// Add service
-router.post("/", addService);
+const authMiddleware = require("../middleware/authMiddleware");
+const roleMiddleware = require("../middleware/roleMiddleware");
 
-// Get all services
+// View services (any logged-in user)
 router.get("/", getServices);
 
+// Add service
+router.post("/", authMiddleware, roleMiddleware("employee"), addService);
+
 // Edit service
-router.put("/:id", updateService);
+router.put("/:id", authMiddleware, roleMiddleware("employee"), updateService);
 
 // Delete service
-router.delete("/:id", deleteService);
-
+router.delete("/:id", authMiddleware, roleMiddleware("employee"), deleteService);
 module.exports = router;
