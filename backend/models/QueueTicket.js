@@ -7,20 +7,36 @@ const queueTicketSchema = new mongoose.Schema({
     ref: "User",
     required: true,
   },
+
   service: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "Service",
     required: true,
   },
+
   ticketNumber: {
     type: Number,
     required: true,
   },
+
   status: {
     type: String,
-    enum: ["waiting", "serving", "completed", "cancelled"],
+    enum: [
+      "waiting",
+      "called",
+      "serving",
+      "completed",
+      "cancelled",
+      "no-show",
+    ],
     default: "waiting",
   },
+
+  assignedEmployee: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+  },
+
   createdAt: {
     type: Date,
     default: Date.now,

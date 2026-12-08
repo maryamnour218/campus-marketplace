@@ -9,6 +9,7 @@ const authRoutes = require("./routes/authRoutes");
 const serviceRoutes = require("./routes/serviceRoutes");
 const userRoutes = require("./routes/userRoutes");
 const queueRoutes = require("./routes/queueRoutes");
+const queueManagementRoutes = require("./routes/queueManagementRoutes");
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/services", serviceRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/queue", queueRoutes);
+app.use("/api/queue-management", queueManagementRoutes);
 
 // Health check route
 app.get("/api/health", (req, res) => {

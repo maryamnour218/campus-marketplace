@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import Services from "./Services";
 import JoinQueue from "./JoinQueue";
+import CallNextCustomer from "./CallNextCustomer";
 
 function App() {
   const [page, setPage] = useState("login");
@@ -13,6 +14,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [showServices, setShowServices] = useState(false);
   const [showQueue, setShowQueue] = useState(false);
+  const [showCallNext, setShowCallNext] = useState(false);
 
   // Load the profile if a token already exists
   useEffect(() => {
@@ -96,6 +98,7 @@ function App() {
     setUser(null);
     setShowServices(false);
     setShowQueue(false);
+    setShowCallNext(false);
     setPage("login");
     setName("");
     setEmail("");
@@ -138,6 +141,23 @@ function App() {
     );
   }
 
+  // Call Next Customer page
+  if (user && showCallNext) {
+    return (
+      <div>
+        <button onClick={() => setShowCallNext(false)}>
+          Back to Profile
+        </button>
+
+        <button onClick={handleLogout}>
+          Logout
+        </button>
+
+        <CallNextCustomer />
+      </div>
+    );
+  }
+
   return (
     <div
       style={{
@@ -149,6 +169,7 @@ function App() {
       }}
     >
       <h1
+        id="project-name"
         style={{
           color: "#2563eb",
           fontSize: "36px",
@@ -192,6 +213,15 @@ function App() {
           >
             Join Queue
           </button>
+
+          {user.role === "employee" && (
+            <button
+              onClick={() => setShowCallNext(true)}
+              style={buttonStyle}
+            >
+              Call Next Customer
+            </button>
+          )}
 
           <button
             onClick={() => setShowServices(true)}
