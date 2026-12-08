@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import Services from "./Services";
+import JoinQueue from "./JoinQueue";
 
 function App() {
   const [page, setPage] = useState("login");
@@ -11,6 +12,7 @@ function App() {
   const [message, setMessage] = useState("");
   const [user, setUser] = useState(null);
   const [showServices, setShowServices] = useState(false);
+  const [showQueue, setShowQueue] = useState(false);
 
   // Load the profile if a token already exists
   useEffect(() => {
@@ -93,6 +95,7 @@ function App() {
     localStorage.removeItem("token");
     setUser(null);
     setShowServices(false);
+    setShowQueue(false);
     setPage("login");
     setName("");
     setEmail("");
@@ -101,7 +104,7 @@ function App() {
     setMessage("You have logged out successfully.");
   };
 
-  // Services page
+  // Manage Services page
   if (user && showServices) {
     return (
       <div>
@@ -114,6 +117,23 @@ function App() {
         </button>
 
         <Services />
+      </div>
+    );
+  }
+
+  // Join Queue page
+  if (user && showQueue) {
+    return (
+      <div>
+        <button onClick={() => setShowQueue(false)}>
+          Back to Profile
+        </button>
+
+        <button onClick={handleLogout}>
+          Logout
+        </button>
+
+        <JoinQueue />
       </div>
     );
   }
@@ -165,6 +185,13 @@ function App() {
           <p>
             <strong>Role:</strong> {user.role}
           </p>
+
+          <button
+            onClick={() => setShowQueue(true)}
+            style={buttonStyle}
+          >
+            Join Queue
+          </button>
 
           <button
             onClick={() => setShowServices(true)}
