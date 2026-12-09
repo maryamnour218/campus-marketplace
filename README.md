@@ -59,6 +59,95 @@ QueueEase is a web application designed to help businesses manage customer queue
 | Habiba Mohamed | 5. Update Customer Status |
 | Habiba Hammad | 6. Manage Services |
 
+## 4.1 Team Contributions
+
+### 4.1.1 Mariam Nour – Use Case 1: Registration and Login
+
+Mariam implemented the Registration and Login feature, allowing users to create accounts and securely access the QueueEase application.
+
+**Implemented functionality:**
+- Users can register using their name, email, and password.
+- Users can log in using their email and password.
+- Passwords are hashed before being stored in MongoDB.
+- The system validates user credentials during login.
+- Authentication tokens are generated after successful login.
+- Users can access their profiles after authentication.
+- User roles distinguish between customers and employees.
+
+### 4.1.2 Logien Mohamed – Use Case 2: Join a Queue
+
+Logien implemented the Join a Queue feature, allowing customers to select an available service and join its queue.
+
+**Implemented functionality:**
+- Customers can view available services.
+- Customers can select a service and join its queue.
+- The system automatically generates sequential ticket numbers for each service.
+- Queue tickets are stored in MongoDB with the customer ID, service ID, ticket number, status, and creation date.
+- Customers can view their own tickets and their current statuses.
+
+**Testing performed:**
+- Tested joining the Student Affairs, IT Support, and Finance queues.
+- Verified that ticket numbering starts independently for each service.
+- Verified that tickets remain saved after refreshing the page.
+- Tested using a second customer account and confirmed that customers only see their own tickets.
+
+**GitHub commit:** `4d112aa` – Implement Join Queue feature.
+
+### 4.1.3 Celine Nour – Use Case 3: Manage Queue Tickets
+
+Celine is responsible for the Manage Queue Tickets feature, allowing customers to view and cancel their tickets, while employees can manage invalid or duplicate tickets.
+
+**Expected functionality:**
+- Customers can view their queue tickets.
+- Customers can cancel their tickets.
+- Employees can remove invalid or duplicate tickets.
+- The system displays updated ticket statuses or removal confirmations.
+- Changes are reflected in the stored QueueTicket records.
+
+### 4.1.4 Judy Haytham – Use Case 4: Call Next Customer
+
+Judy implemented the Call Next Customer feature, allowing employees to select a service and call the next customer waiting in its queue.
+
+**Implemented functionality:**
+- Employees can select a service.
+- The system identifies the next customer with a waiting ticket in that service's queue.
+- Employees can call the next waiting customer.
+- The customer's ticket status is updated to `called`.
+- The assigned employee is recorded with the queue ticket.
+- The system displays the called customer's ticket number.
+
+**GitHub commit:** `5ff0871` – Implement Call Next Customer feature.
+
+### 4.1.5 Habiba Mohamed – Use Case 5: Update Customer Status
+
+Habiba implemented the Update Customer Status feature, allowing employees to update the status of customer tickets through the Employee Dashboard.
+
+**Implemented functionality:**
+- Employees can view customer tickets and their details.
+- Employees can update ticket statuses to `serving`, `completed`, or `no-show`.
+- The system displays a confirmation message after a successful update.
+- Updated ticket statuses are saved in MongoDB.
+- Access to the employee dashboard and status update endpoints is restricted to employees.
+
+**Testing performed:**
+- Tested updating tickets to `serving`, `completed`, and `no-show`.
+- Verified that updated statuses appear in the Employee Dashboard.
+- Verified that changes are saved in MongoDB.
+
+**GitHub commit:** `94c85e7` – Implement employee ticket status updates.
+
+### 4.1.6 Habiba Hammad – Use Case 6: Manage Services
+
+Habiba Hammad is responsible for the Manage Services feature, allowing employees to manage the services offered by the QueueEase application.
+
+**Expected functionality:**
+- Employees can add new services.
+- Employees can edit existing service information.
+- Employees can delete services that are no longer available.
+- The system displays confirmation messages after successful operations.
+- The updated service list is displayed to users.
+- Service information is stored in MongoDB.
+
 ## 5. Data model
 
 ### User
