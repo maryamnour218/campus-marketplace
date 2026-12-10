@@ -9,6 +9,8 @@ const {
   getMyTickets,
   getAllTickets,
   updateTicketStatus,
+  cancelTicket,
+  deleteTicket,
 } = require("../controllers/queueController");
 
 // Employee-only middleware
@@ -25,8 +27,11 @@ const employeeMiddleware = (req, res, next) => {
 // Join a queue (login required)
 router.post("/join", authMiddleware, joinQueue);
 
-// Get the logged-in customer's queue tickets
+// Get the logged-in customer's tickets
 router.get("/my-tickets", authMiddleware, getMyTickets);
+
+// Cancel the customer's own ticket
+router.patch("/:ticketId/cancel", authMiddleware, cancelTicket);
 
 // Get all queue tickets (employees only)
 router.get(
@@ -42,6 +47,14 @@ router.put(
   authMiddleware,
   employeeMiddleware,
   updateTicketStatus
+);
+
+// Delete an invalid or duplicate ticket (employees only)
+router.delete(
+  "/:ticketId",
+  authMiddleware,
+  employeeMiddleware,
+  deleteTicket
 );
 
 module.exports = router;
