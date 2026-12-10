@@ -138,9 +138,74 @@ const updateTicketStatus = async (req, res) => {
   }
 };
 
+// Cancel a customer's own waiting ticket
+const cancelTicket = async (req, res) => {
+  try {
+    const { ticketId } = req.params;
+
+    const ticket = await QueueTicket.findById(ticketId);
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Queue ticket not found",
+      });
+    }
+
+    if (ticket.customer.toString() !== req.user.id) {
+      return res.status(403).json({
+        message: "You can only cancel your own tickets",
+      });
+    }
+
+    if (ticket.status !== "waiting") {
+      return res.status(400).json({
+        message: "Only waiting tickets can be cancelled",
+      });
+    }
+
+    ticket.status = "cancelled";
+    await ticket.save();
+
+    res.status(200).json({
+      message: "Ticket cancelled successfully!",
+      ticket,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
+// Remove an invalid or duplicate ticket (employees only)
+const deleteTicket = async (req, res) => {
+  try {
+    const { ticketId } = req.params;
+
+    const ticket = await QueueTicket.findByIdAndDelete(ticketId);
+
+    if (!ticket) {
+      return res.status(404).json({
+        message: "Queue ticket not found",
+      });
+    }
+
+    res.status(200).json({
+      message: "Queue ticket removed successfully!",
+      ticket,
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};
+
 module.exports = {
   joinQueue,
   getMyTickets,
   getAllTickets,
   updateTicketStatus,
+  cancelTicket,
+  deleteTicket,
 };
